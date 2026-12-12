@@ -556,12 +556,13 @@ function qtnc_carte_mobile($locataire, $adresse, $periode, $mois, $montant, $loy
                 $l .= "<span class=\"lp-q-periode\">" . date('d/m', strtotime($loyer->period_from)) . " – " . date('d/m/Y', strtotime($loyer->period_to)) . " · " . ($loyer->loyer_nu + $loyer->charges) . " €</span>";
             $l .= "</div>";
             $l .= "<div class=\"lp-q-boutons\">";
-                $l .= "<a href=\"$url&way=1\" target=\"_blank\" class=\"lp-pdf\" aria-label=\"" . esc_attr("Ouvrir la quittance de " . qtnc_mois_annee_fr($loyer->period_from)) . "\"><i class=\"fa fa-file-pdf-o\" aria-hidden=\"true\"></i> PDF</a>";
+                $l .= "<a href=\"$url&way=1\" target=\"_blank\" class=\"lp-pdf\" aria-label=\"" . esc_attr("Ouvrir la quittance de " . qtnc_mois_annee_fr($loyer->period_from)) . "\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"></path></svg>PDF</a>";
+                $l .= "<a href=\"$url&way=3\" class=\"lp-mail\" aria-label=\"" . esc_attr("Envoyer la quittance de " . qtnc_mois_annee_fr($loyer->period_from) . " par e-mail") . "\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"></rect><path d=\"M3 7l9 6 9-6\"></path></svg></a>";
                 $l .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" onsubmit=\"return confirm('" . esc_js("Supprimer la quittance du " . date('d/m/Y', strtotime($loyer->period_from)) . " au " . date('d/m/Y', strtotime($loyer->period_to)) . " ? Cette action est définitive.") . "');\">";
                     $l .= "<input type=\"hidden\" name=\"action\" value=\"-1\">";
                     $l .= "<input type=\"hidden\" name=\"uuid\" value=\"$loyer->uuid\">";
                     $l .= "<input type=\"hidden\" name=\"id\" value=\"$loyer->id\">";
-                    $l .= "<button type=\"submit\" class=\"lp-suppr\" aria-label=\"Supprimer cette quittance\"><i class=\"fa fa-trash\" aria-hidden=\"true\"></i></button>";
+                    $l .= "<button type=\"submit\" class=\"lp-suppr\" aria-label=\"Supprimer cette quittance\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"></path></svg></button>";
                 $l .= "</form>";
             $l .= "</div>";
         $l .= "</li>";

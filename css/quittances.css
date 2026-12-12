@@ -258,50 +258,67 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 52px;
+    min-height: 56px;
+    padding: 6px 0;
     border-top: 1px solid #f0f3f1;
   }
   .lp-q-texte {
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
   .lp-q-mois {
     font-size: 14px;
+    line-height: 20px;
     font-weight: 600;
   }
   .lp-q-periode {
     font-size: 12px;
+    line-height: 16px;
     color: #56615b;
   }
   .lp-q-boutons {
     display: flex;
     gap: 6px;
     align-items: center;
+    flex: none;
   }
   .lp-q-boutons form {
     margin: 0;
   }
   .lp-pdf,
+  .lp-mail,
   .lp-suppr {
-    height: 40px;
-    border-radius: 8px;
+    height: 44px;
+    box-sizing: border-box;
+    border-radius: 10px;
     background: #f3f5f4;
+    color: #24603b;
     border: 0;
-    font-size: 13px;
-    font-weight: 700;
+    text-decoration: none;
     display: flex;
-    gap: 4px;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
   }
   .lp-pdf {
     padding: 0 10px;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .lp-mail,
+  .lp-suppr {
+    width: 44px;
+    padding: 0;
+  }
+  .lp-pdf:hover,
+  .lp-mail:hover {
     color: #24603b;
-    text-decoration: none;
   }
   .lp-suppr {
-    width: 40px;
-    color: #b42318;
+    background: #fbedeb;
+    color: #a8321f;
   }
   .lp-q-plus > summary {
     min-height: 44px;
