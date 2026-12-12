@@ -3,6 +3,7 @@ function masquer_photo() {
   jQuery("#old-photo").hide();
 }
 
+// Utilisée par le tableau de bord (dashboard.php)
 function showEditionRow(id, sens) {
   if (sens) {
     jQuery("#edition_" + id).show();
@@ -16,6 +17,9 @@ function showEditionRow(id, sens) {
 }
 
 function showInfos(sens) {
+  // Ordinateur : le bloc s'ouvre et se ferme avec le bouton "Infos propriétaire"
+  jQuery("#bloc_proprio").toggleClass("qt-proprio-ouvert", sens);
+  jQuery("#btn_infos_proprio").attr("aria-expanded", sens ? "true" : "false");
   if (sens) {
     jQuery("#phrase_pour_afficher").hide();
     jQuery("#masquer_infos").show();
@@ -68,15 +72,20 @@ function showInfos(sens) {
 })($);
 
 // Bouton "Loyer reçu" : confirmation adaptée selon que la quittance est envoyée ou non
+function basculerInfosProprio() {
+  showInfos(!jQuery("#bloc_proprio").hasClass("qt-proprio-ouvert"));
+}
+
 function confirmerLoyerRecu(form) {
-  let envoi = form.querySelector("input[name=envoi]");
-  let avecEnvoi = envoi && envoi.checked;
+  // form.elements : la case "envoi" est lue même si elle n'est pas dans le balisage du formulaire
+  let envoi = form.elements.namedItem("envoi");
+  let avecEnvoi = !!(envoi && envoi.checked && !envoi.disabled);
   let message = "Enregistrer le loyer de " + form.dataset.mois + " (" + form.dataset.montant + " €) pour " + form.dataset.locataire;
   message += avecEnvoi ? " et envoyer la quittance à " + form.dataset.email + " ?" : ", sans envoyer de quittance ?";
   if (!confirm(message)) {
     return false;
   }
-  form.querySelector("button").disabled = true;
+  form.querySelector("button[type=submit]").disabled = true;
   return true;
 }
 
@@ -98,7 +107,7 @@ jQuery(document).ready(function () {
   });
 });
 
-// Mobile : formulaire "Ajouter un loyer perçu" (balisage dans qtnc_formulaire_ajout_mobile)
+// Formulaire "Ajouter un loyer perçu", mobile et ordinateur (balisage dans qtnc_formulaire_ajout_mobile)
 jQuery(document).ready(function () {
   document.querySelectorAll(".la-form").forEach(function (form) {
     const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
@@ -179,4 +188,15 @@ jQuery(document).ready(function () {
       form.querySelector(".la-valider").disabled = true;
     });
   });
+});
+
+// Ordinateur : boutons qui déplient une zone (modification d'une quittance, quittances d'un ancien locataire)
+document.addEventListener("click", function (e) {
+  const bouton = e.target.closest("[data-bascule]");
+  if (!bouton) return;
+  const cible = document.getElementById(bouton.getAttribute("aria-controls"));
+  if (!cible) return;
+  const ouvert = bouton.getAttribute("aria-expanded") === "true";
+  bouton.setAttribute("aria-expanded", ouvert ? "false" : "true");
+  cible.hidden = ouvert;
 });

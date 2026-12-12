@@ -17,8 +17,7 @@
   font-size: 14px;
 }
 
-/* Mobile : une carte par bail en cours (balisage dans qtnc_carte_mobile, masqué sur ordinateur par d-md-none) */
-@media (max-width: 767.98px) {
+/* Carte d'un bail en cours (balisage dans qtnc_carte_mobile) : styles mobile, adaptés sur ordinateur plus bas */
   .lp-resume {
     margin: 4px 0 16px;
     font-size: 14px;
@@ -334,10 +333,8 @@
     font-size: 14px;
     color: #56615b;
   }
-}
 
-/* Mobile : formulaire "Ajouter un loyer perçu" (balisage dans qtnc_formulaire_ajout_mobile) */
-@media (max-width: 767.98px) {
+/* Formulaire "Ajouter un loyer perçu" (balisage dans qtnc_formulaire_ajout_mobile) : styles mobile, adaptés sur ordinateur plus bas */
   .la-sous-titre {
     margin: 0 0 12px;
     font-size: 14px;
@@ -576,5 +573,497 @@
   }
   .la-valider:disabled {
     opacity: 0.6;
+  }
+
+/* Séparateur interne de la carte : visible seulement sur ordinateur */
+.lp-sep {
+  display: none;
+}
+
+/* Ordinateur (maquette desktop) : deux colonnes, cartes en ligne, tableau des quittances */
+@media (min-width: 768px) {
+  .qt-entete {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .qt-titre {
+    margin: 0;
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .qt-btn-proprio {
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid #d5ddd8;
+    border-radius: 10px;
+    background: #fff;
+    color: #18201b;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 8px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .qt-btn-proprio[aria-expanded="true"] {
+    border-color: #2f7a4b;
+    background: #f0f8f3;
+  }
+  .qt-proprio:not(.qt-proprio-ouvert) {
+    display: none;
+  }
+  .qt-colonnes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+    margin-top: 24px;
+    color: #18201b;
+  }
+  .qt-principal {
+    flex: 999 1 640px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .qt-section-tete {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .qt-section-tete h3 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 800;
+  }
+  .qt-section-tete p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: #56615b;
+  }
+
+  /* Carte : ligne 1 identité / loyer dû / bouton ; ligne 2 envoi par e-mail / liens ; puis quittances */
+  .lp-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    padding: 20px;
+    margin: 0;
+  }
+  .lp-head {
+    order: 1;
+    flex: 1 1 260px;
+    min-width: 0;
+    gap: 14px;
+  }
+  .lp-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 16px;
+  }
+  .lp-nom {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .lp-due {
+    order: 2;
+    padding: 8px 14px;
+  }
+  .lp-due-montant {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .lp-form-loyer {
+    display: contents;
+  }
+  .lp-btn-loyer {
+    order: 3;
+    width: auto;
+    min-height: 48px;
+    padding: 0 20px;
+    font-size: 15px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .lp-sep {
+    order: 4;
+    display: block;
+    flex: 0 0 100%;
+    height: 0;
+    margin-bottom: -4px;
+    border-top: 1px solid #e8edea;
+  }
+  .lp-switch-ligne {
+    order: 5;
+    flex: 1 1 auto;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .lp-switch-ligne .fa-envelope-o {
+    display: none;
+  }
+  .lp-actions {
+    order: 6;
+    display: flex;
+    gap: 8px;
+  }
+  .lp-btn-sec {
+    width: auto;
+    height: 40px;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+  .lp-quittances {
+    order: 7;
+    flex: 0 0 100%;
+    min-width: 0;
+    border-top: 0;
+    padding-top: 0;
+    margin-top: -8px;
+  }
+  .lp-quittances > summary {
+    min-height: 40px;
+  }
+  .lp-q-icone {
+    display: none;
+  }
+  .lp-chevron {
+    order: -1;
+  }
+  .lp-derniere {
+    flex: none;
+    text-align: left;
+  }
+
+  /* Tableau des quittances */
+  .qt-table-cadre {
+    margin-top: 8px;
+    border: 1px solid #e1e7e3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .qt-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .qt-table thead th {
+    width: 33%;
+    text-align: left;
+    padding: 10px 14px;
+    background: #f6f8f7;
+    font-size: 12px;
+    font-weight: 700;
+    color: #56615b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid #e1e7e3;
+  }
+  .qt-table tbody th,
+  .qt-table tbody td {
+    padding: 10px 14px;
+    font-weight: 400;
+    text-align: left;
+    vertical-align: middle;
+  }
+  /* Ligne de séparation au-dessus de chaque ligne visible sauf la première */
+  .qt-table tbody tr + tr > * {
+    border-top: 1px solid #eef2ef;
+  }
+  .qt-table .qt-col-actions {
+    text-align: right;
+  }
+  .qt-table tbody td.qt-col-actions {
+    padding: 6px 10px;
+  }
+  .qt-cell-titre {
+    display: block;
+    font-weight: 700;
+  }
+  .qt-cell-detail {
+    display: block;
+    font-size: 13px;
+    color: #56615b;
+  }
+  .qt-q-actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .qt-q-actions form {
+    margin: 0;
+  }
+  .qt-ico {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #3c4741;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .qt-ico:hover {
+    background: #f3f5f4;
+    color: #18201b;
+  }
+  .qt-ico[aria-expanded="true"] {
+    background: #e3f0e7;
+    color: #24603b;
+  }
+  .qt-ico-suppr,
+  .qt-ico-suppr:hover {
+    color: #b42318;
+  }
+  .qt-ico-suppr:hover {
+    background: #fbedeb;
+  }
+  .qt-ico-sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 4px;
+    background: #e1e7e3;
+  }
+  .qt-table tbody .qt-edition td {
+    background: #f6f8f7;
+  }
+  .qt-edition-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: flex-end;
+    margin: 0;
+  }
+  .qt-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: #56615b;
+  }
+  .qt-champ input {
+    height: 40px;
+    box-sizing: border-box;
+    border: 1px solid #d5ddd8;
+    border-radius: 10px;
+    padding: 0 8px;
+    font-size: 14px;
+    color: #18201b;
+    background: #fff;
+  }
+  .qt-champ-court input {
+    width: 110px;
+  }
+  .qt-btn-valider {
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #2f7a4b;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Anciens locataires */
+  .qt-anciens {
+    margin-top: 8px;
+  }
+  .qt-anciens-titre {
+    margin: 0 0 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 700;
+    color: #3c4741;
+  }
+  .qt-ancien {
+    background: #fafbfa;
+    border: 1px solid #e1e7e3;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .qt-ancien-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+  }
+  .qt-ancien-nom {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 700;
+    color: #3c4741;
+  }
+  .qt-ancien-detail {
+    font-size: 13px;
+    line-height: 20px;
+    color: #56615b;
+  }
+  .qt-ancien-droite {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .qt-ancien-droite form {
+    margin: 0;
+  }
+  .qt-lien-quittances {
+    min-height: 40px;
+    margin-right: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: #24603b;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .qt-lien-quittances:hover {
+    color: #1f5a35;
+  }
+  .qt-ico-cadre {
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid #d5ddd8;
+    border-radius: 10px;
+    background: #fff;
+    color: #3c4741;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Colonne de droite : formulaire d'ajout */
+  .la-section {
+    flex: 1 1 340px;
+    min-width: 0;
+    max-width: 400px;
+  }
+  .la-form {
+    padding: 20px;
+    margin: 0;
+    gap: 18px;
+  }
+  .la-tete {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .la-tete h3 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 800;
+  }
+  .la-tete p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: #56615b;
+  }
+  .la-legende {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .la-locataire {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .la-locataire:has(input:checked) {
+    padding: 9px 11px;
+  }
+  .la-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+  .la-nom {
+    font-size: 14px;
+  }
+  .la-detail {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .la-radio {
+    width: 20px;
+    height: 20px;
+  }
+  .la-locataire:has(input:checked) .la-radio {
+    border-width: 6px;
+  }
+  .la-mois {
+    height: 44px;
+  }
+  .la-mois button {
+    width: 44px;
+    height: 44px;
+  }
+  .la-mois-label {
+    font-size: 16px;
+  }
+  .la-champ {
+    font-size: 12px;
+  }
+  .la-champ input {
+    height: 40px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+  .la-champ .la-euro input {
+    height: 44px;
+    padding: 0 30px 0 10px;
+    font-size: 16px;
+  }
+  .la-euro span {
+    right: 10px;
+    top: 12px;
+    font-size: 15px;
+  }
+  .la-total strong {
+    font-size: 18px;
+  }
+  .la-envoi {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .la-envoi-texte svg {
+    display: none;
+  }
+  .la-valider {
+    height: 48px;
+    font-size: 15px;
   }
 }

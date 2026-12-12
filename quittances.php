@@ -53,7 +53,7 @@ include_once ("views/shortcodes/dashboard.php");
 // include_once ("public/views/consultants.php");
 
 //css
-wp_enqueue_style('nosstyles', plugins_url( ).'/quittances/css/quittances.css', array(), '0.0.008' ); 
+wp_enqueue_style('nosstyles', plugins_url( ).'/quittances/css/quittances.css', array(), '0.0.009' ); 
 wp_enqueue_style('bootstrap-min_css', 'https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css', array(), false, 'all');
 
 // wp_enqueue_style('actalan_admin', plugins_url().'/actalan/admin/css/actalan-admin.css', array(), '0.0.020' ); 
