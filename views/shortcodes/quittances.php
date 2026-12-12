@@ -515,20 +515,6 @@ function qtnc_carte_mobile($locataire, $adresse, $periode, $mois, $montant, $loy
         }
     $h .= "</div>";
 
-    // Loyer déjà saisi : confirmation + « Annuler » (supprime la dernière quittance)
-    if($recu && count($loyersPayes) > 0){
-        $dernier = $loyersPayes[0];
-        $h .= "<div class=\"lp-recu\">";
-            $h .= "<span>Loyer de " . esc_html(qtnc_mois_annee_fr($dernier->period_from)) . " saisi</span>";
-            $h .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" onsubmit=\"return confirm('" . esc_js("Annuler le loyer de " . qtnc_mois_annee_fr($dernier->period_from) . " ? La quittance sera supprimée définitivement.") . "');\">";
-                $h .= "<input type=\"hidden\" name=\"action\" value=\"-1\">";
-                $h .= "<input type=\"hidden\" name=\"uuid\" value=\"$dernier->uuid\">";
-                $h .= "<input type=\"hidden\" name=\"id\" value=\"$dernier->id\">";
-                $h .= "<button type=\"submit\" class=\"lp-annuler\">Annuler</button>";
-            $h .= "</form>";
-        $h .= "</div>";
-    }
-
     // Saisie du prochain loyer (en avance, plus discret, si le mois en cours est déjà reçu)
     $h .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" class=\"lp-form-loyer\" onsubmit=\"return confirmerLoyerRecu(this);\""
         . " data-mois=\"" . esc_attr($mois) . "\" data-montant=\"" . esc_attr($montant) . "\" data-locataire=\"" . esc_attr($locataire->locataire) . "\" data-email=\"" . esc_attr($locataire->email) . "\">";

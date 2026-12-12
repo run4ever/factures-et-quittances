@@ -102,32 +102,6 @@
     color: #1f5a35;
     background: #ddf0e3;
   }
-  .lp-recu {
-    min-height: 48px;
-    border-radius: 12px;
-    border: 1px solid #bfdcc9;
-    background: #f0f8f3;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 0 6px 0 14px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1f5a35;
-  }
-  .lp-recu form {
-    margin: 0;
-  }
-  .lp-annuler {
-    min-height: 44px;
-    padding: 0 10px;
-    border: 0;
-    background: transparent;
-    color: #1f5a35;
-    font-weight: 700;
-    text-decoration: underline;
-  }
   .lp-form-loyer {
     display: flex;
     flex-direction: column;
