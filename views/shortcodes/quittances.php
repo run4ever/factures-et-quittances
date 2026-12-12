@@ -300,10 +300,12 @@ $html .= "</div>";
 
 if(count($locataires) > 0){
 
-    foreach($locataires as $locataire){
+    foreach($locataires as $i => $locataire){
 
         $adresse = $wpdb->get_var("select adresse from " . $wpdb->prefix . "qtnc_appartements where id = ".$locataire->id_appartement);
 
+        // Un bloc par locataire (séparé et coloré une ligne sur deux sur mobile, voir quittances.css)
+        $html .= "<div class=\"bloc-locataire" . ($i % 2 ? " bloc-locataire-alt" : "") . "\">";
         $html .= "<br /><strong>$locataire->locataire, $adresse</strong>";
         if(!empty($locataire->date_to)){
             $html .= " <span style=\"font-size:14px; color:#666;\">(fin de bail le " . date('d/m/Y', strtotime($locataire->date_to)) . ")</span>";
@@ -330,7 +332,7 @@ if(count($locataires) > 0){
 
         // Espace locataire : lien secret et renouvellement du lien
         $url_espace = qtnc_url_espace_locataire(qtnc_token_locataire($locataire->id));
-        $html .= "<span style=\"margin-left:15px; font-size:14px;\">";
+        $html .= "<span class=\"espace-locataire\">";
             $html .= "<a href=\"" . esc_url($url_espace) . "\" target=\"_blank\" rel=\"noopener\" title=\"Le lien envoyé au locataire en bas de chaque quittance\"><i class=\"fa fa-user\" aria-hidden=\"true\"></i> Espace locataire</a>";
             $html .= "<form method=POST action=$script_upd_locataire accept-charset=\"UTF-8\" style=\"display:inline; margin-left:10px;\" onsubmit=\"return confirm('" . esc_js("Créer un nouveau lien pour $locataire->locataire ? L'ancien lien ne fonctionnera plus.") . "');\">";
                 $html .= "<input type=\"hidden\" name=\"action\" value=\"3\">";
@@ -431,6 +433,7 @@ if(count($locataires) > 0){
             $html .= "</div>";
         }
         $html .= "</details>";
+        $html .= "</div>";
     }}else{
         $html .= "<div class=\"row mb10\">";
             $html .= "<div class=\"col-12\">";

@@ -11,3 +11,27 @@
   width: 98%;
   margin-bottom: 10px;
 }
+
+.espace-locataire {
+  margin-left: 15px;
+  font-size: 14px;
+}
+
+/* Mobile : un locataire par bloc, séparés par un trait, fond gris une ligne sur deux */
+@media (max-width: 767.98px) {
+  .bloc-locataire {
+    padding: 12px 8px;
+    border-bottom: 1px solid #ccc;
+  }
+  .bloc-locataire > br:first-child {
+    display: none;
+  }
+  .bloc-locataire-alt {
+    background: #f2f2f2;
+  }
+  .espace-locataire {
+    display: block;
+    margin-left: 0;
+    margin-top: 4px;
+  }
+}
