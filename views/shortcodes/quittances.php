@@ -314,7 +314,7 @@ if(count($locataires) > 0){
         // Bouton "Saisir réception loyer" : enregistre le prochain loyer, avec ou sans envoi de la quittance
         $periode = qtnc_prochaine_periode($locataire->id);
         $mois = qtnc_mois_annee_fr($periode['from']);
-        $mois_courts = array('jan','fév','mar','avr','mai','juin','juil','août','sep','oct','nov','déc');
+        $mois_courts = array('jan.','fév.','mars','avr.','mai','juin','juil.','août','sep.','oct.','nov.','déc.');
         $montant = $locataire->loyer + $locataire->charges;
         if($periode['actif']){
             $html .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" style=\"display:inline; margin-left:15px;\" onsubmit=\"return confirmerLoyerRecu(this);\""
