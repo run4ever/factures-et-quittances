@@ -80,6 +80,7 @@ $url_pdf = plugins_url('quittances') . "/scripts/quitpdf.php";
     .entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     button.bouton { border: 0; cursor: pointer; padding: 8px 12px; border-radius: 6px; font-size: .9rem; background: #198754; color: #fff; white-space: nowrap; font-family: inherit; }
     button.bouton.secondaire { background: #e9ecef; color: #222; }
+    button.bouton.bleu { background: #0d6efd; }
     .message { padding: 10px 12px; border-radius: 6px; margin: 0 0 16px; }
     .message.ok { background: #d1e7dd; color: #0f5132; }
     .message.erreur { background: #f8d7da; color: #842029; }
@@ -88,7 +89,7 @@ $url_pdf = plugins_url('quittances') . "/scripts/quitpdf.php";
     dialog h2 { font-size: 1.1rem; margin: 0 0 16px; }
     dialog select { width: 100%; padding: 8px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; margin-bottom: 20px; }
     dialog .boutons { display: flex; justify-content: flex-end; gap: 8px; }
-    @media (max-width: 520px) { .entete { flex-direction: column; } td.actions a.bouton { display: block; margin: 4px 0 0; text-align: center; } }
+    @media (max-width: 520px) { .entete { flex-direction: column; } .entete > button.bouton { align-self: center; margin-bottom: 28px; } td.actions a.bouton { display: block; margin: 4px 0 0; text-align: center; } }
 </style>
 </head>
 <body>
@@ -97,17 +98,12 @@ $url_pdf = plugins_url('quittances') . "/scripts/quitpdf.php";
     <h1>Lien invalide</h1>
     <p>Ce lien n'est pas ou plus valide. Utilisez le lien présent dans le dernier e-mail de quittance reçu, ou contactez votre propriétaire.</p>
 <?php }else{ ?>
-    <?php if($demande === "ok"){ ?>
-        <p class="message ok">Votre demande a bien été envoyée au propriétaire.</p>
-    <?php }elseif($demande === "erreur"){ ?>
-        <p class="message erreur">L'envoi de la demande a échoué. Merci de réessayer ou de contacter votre propriétaire.</p>
-    <?php } ?>
     <div class="entete">
         <div>
             <h1>Quittances de loyer de <?php echo esc_html($locataire->locataire); ?></h1>
             <p class="adresse"><?php echo esc_html(trim($locataire->adresse . ", " . $locataire->cp . " " . $locataire->ville, " ,")); ?></p>
         </div>
-        <button type="button" class="bouton" onclick="document.getElementById('dialogDemande').showModal()">Demander une quittance</button>
+        <button type="button" class="bouton bleu" onclick="document.getElementById('dialogDemande').showModal()">Demander une quittance</button>
     </div>
 
     <dialog id="dialogDemande">
@@ -133,6 +129,11 @@ $url_pdf = plugins_url('quittances') . "/scripts/quitpdf.php";
             </div>
         </form>
     </dialog>
+    <?php if($demande === "ok"){ ?>
+        <p class="message ok">Votre demande a bien été envoyée au propriétaire.</p>
+    <?php }elseif($demande === "erreur"){ ?>
+        <p class="message erreur">L'envoi de la demande a échoué. Merci de réessayer ou de contacter votre propriétaire.</p>
+    <?php } ?>
     <?php if(count($loyers) == 0){ ?>
         <p class="vide">Aucune quittance disponible pour le moment.</p>
     <?php }else{ ?>
