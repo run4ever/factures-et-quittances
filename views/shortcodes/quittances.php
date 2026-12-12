@@ -311,9 +311,10 @@ if(count($locataires) > 0){
             $html .= " <span style=\"font-size:14px; color:#666;\">(fin de bail le " . date('d/m/Y', strtotime($locataire->date_to)) . ")</span>";
         }
 
-        // Bouton "Loyer reçu" : enregistre le prochain loyer, avec ou sans envoi de la quittance
+        // Bouton "Saisir réception loyer" : enregistre le prochain loyer, avec ou sans envoi de la quittance
         $periode = qtnc_prochaine_periode($locataire->id);
         $mois = qtnc_mois_annee_fr($periode['from']);
+        $mois_courts = array('jan','fév','mar','avr','mai','juin','juil','août','sep','oct','nov','déc');
         $montant = $locataire->loyer + $locataire->charges;
         if($periode['actif']){
             $html .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" style=\"display:inline; margin-left:15px;\" onsubmit=\"return confirmerLoyerRecu(this);\""
@@ -321,7 +322,7 @@ if(count($locataires) > 0){
                 $html .= "<input type=\"hidden\" name=\"action\" value=\"2\">";
                 $html .= "<input type=\"hidden\" name=\"locataire\" value=\"$locataire->id\">";
                 $html .= "<input type=\"hidden\" name=\"period_from\" value=\"" . $periode['from'] . "\">";
-                $html .= "<button type=\"submit\" class=\"btn btn-sm btn-success\"><i class=\"fa fa-check\" aria-hidden=\"true\"></i> Loyer reçu : $mois ($montant €)</button>";
+                $html .= "<button type=\"submit\" class=\"btn btn-sm btn-success\"><i class=\"fa fa-check\" aria-hidden=\"true\"></i> Saisir réception loyer " . esc_html($mois_courts[intval(substr($periode['from'], 5, 2)) - 1] . " " . substr($periode['from'], 0, 4)) . " ($montant €)</button>";
                 $html .= "<label style=\"margin-left:8px; font-size:14px;\"";
                 if(empty($locataire->email)){$html .= " title=\"Aucun e-mail renseigné pour ce locataire\"";}
                 $html .= "><input type=\"checkbox\" name=\"envoi\" value=\"1\" class=\"envoi-quittance\" data-locataire=\"$locataire->id\"";
