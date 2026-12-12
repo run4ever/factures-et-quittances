@@ -97,15 +97,17 @@ if(is_user_logged_in() && isset($_POST['action']) && is_numeric($_POST['action']
             break;
 
         case '1':
+            // Ajout manuel. Le formulaire mobile accepte la virgule décimale et peut demander l'envoi de la quittance.
+            $new_uuid = get_new_uuid();
             $wpdb->insert(
                 $wpdb->prefix . "qtnc_loyers",
                 array(
                     'id_locataire' => $_POST['locataire'],
-                    'uuid' => get_new_uuid(),
+                    'uuid' => $new_uuid,
                     'period_from' => $_POST['date_from'],
                     'period_to' => $_POST['date_to'],
-                    'loyer_nu' => $_POST['loyer_nu'],
-                    'charges' => $_POST['charges'],
+                    'loyer_nu' => str_replace(',', '.', $_POST['loyer_nu']),
+                    'charges' => str_replace(',', '.', $_POST['charges']),
                     'payed' => 1,
                 ),
                 array(
@@ -113,10 +115,18 @@ if(is_user_logged_in() && isset($_POST['action']) && is_numeric($_POST['action']
                     '%s',
                     '%s',
                     '%s',
-                    '%d',
+                    '%f',
+                    '%f',
                     '%d',
                 )
             );
+            if(!empty($_POST['envoi'])){
+                $uuid_locataire = $wpdb->get_var($wpdb->prepare(
+                    "SELECT uuid FROM " . $wpdb->prefix . "qtnc_locataires WHERE id = %d",
+                    $_POST['locataire']
+                ));
+                $urlRedirection = plugins_url('quittances') . "/scripts/quitpdf.php?locataire=" . $uuid_locataire . "&loyer=" . $new_uuid . "&way=3";
+            }
 
             break;
 

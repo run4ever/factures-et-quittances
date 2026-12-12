@@ -97,3 +97,86 @@ jQuery(document).ready(function () {
     });
   });
 });
+
+// Mobile : formulaire "Ajouter un loyer perçu" (balisage dans qtnc_formulaire_ajout_mobile)
+jQuery(document).ready(function () {
+  document.querySelectorAll(".la-form").forEach(function (form) {
+    const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+    const from = form.querySelector(".la-from");
+    const to = form.querySelector(".la-to");
+    const loyer = form.querySelector(".la-loyer");
+    const charges = form.querySelector(".la-charges");
+    const envoi = form.querySelector(".la-envoi-case");
+
+    function pad(n) {
+      return (n < 10 ? "0" : "") + n;
+    }
+    function num(v) {
+      const n = parseFloat(String(v).replace(",", ".").replace(/\s/g, ""));
+      return isNaN(n) ? 0 : n;
+    }
+    function eur(n) {
+      const parts = (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0).split(".");
+      return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (parts[1] ? "," + parts[1] : "") + " €";
+    }
+    function locataire() {
+      return form.querySelector("input[name=locataire]:checked");
+    }
+
+    // Mois affiché = mois de la date de début ; les flèches recalent les deux dates sur un mois entier
+    function majMois() {
+      const d = from.value ? new Date(from.value + "T00:00:00") : new Date();
+      form.querySelector(".la-mois-label").textContent = MOIS[d.getMonth()] + " " + d.getFullYear();
+    }
+    function decaler(sens) {
+      const base = from.value ? new Date(from.value + "T00:00:00") : new Date();
+      const d = new Date(base.getFullYear(), base.getMonth() + sens, 1);
+      const dernier = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      from.value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-01";
+      to.value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(dernier);
+      majMois();
+    }
+    form.querySelector(".la-mois-prec").addEventListener("click", function () {
+      decaler(-1);
+    });
+    form.querySelector(".la-mois-suiv").addEventListener("click", function () {
+      decaler(1);
+    });
+    from.addEventListener("change", majMois);
+
+    // Total, écart avec le loyer habituel et libellé du bouton
+    function majTotal() {
+      const total = num(loyer.value) + num(charges.value);
+      const saisi = loyer.value !== "" || charges.value !== "";
+      const l = locataire();
+      const du = l ? num(l.dataset.loyer) + num(l.dataset.charges) : 0;
+      const ecart = du - total;
+      const p = form.querySelector(".la-ecart");
+      form.querySelector(".la-total-montant").textContent = eur(total);
+      p.hidden = !(l && saisi && Math.abs(ecart) >= 0.01);
+      p.textContent = ecart > 0 ? "Paiement partiel : il manque " + eur(ecart) + " sur " + eur(du) + " charges comprises." : "Montant supérieur de " + eur(-ecart) + " au loyer habituel (" + eur(du) + ").";
+      form.querySelector(".la-valider-texte").textContent = saisi ? "Enregistrer " + eur(total) : "Enregistrer le loyer";
+    }
+    loyer.addEventListener("input", majTotal);
+    charges.addEventListener("input", majTotal);
+
+    // Choix du locataire : pré-remplit les montants habituels ; pas d'envoi possible sans e-mail
+    function choisir() {
+      const l = locataire();
+      if (!l) return;
+      loyer.value = l.dataset.loyer;
+      charges.value = l.dataset.charges;
+      envoi.disabled = !l.dataset.email;
+      if (envoi.disabled) envoi.checked = false;
+      majTotal();
+    }
+    form.querySelectorAll("input[name=locataire]").forEach(function (r) {
+      r.addEventListener("change", choisir);
+    });
+    choisir();
+
+    form.addEventListener("submit", function () {
+      form.querySelector(".la-valider").disabled = true;
+    });
+  });
+});

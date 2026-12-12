@@ -335,3 +335,246 @@
     color: #56615b;
   }
 }
+
+/* Mobile : formulaire "Ajouter un loyer perçu" (balisage dans qtnc_formulaire_ajout_mobile) */
+@media (max-width: 767.98px) {
+  .la-sous-titre {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: #56615b;
+  }
+  .la-form {
+    background: #fff;
+    border: 1px solid #e1e7e3;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 0 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    color: #18201b;
+  }
+  .la-groupe {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .la-legende {
+    float: none;
+    width: auto;
+    padding: 0;
+    margin: 0 0 8px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 700;
+    color: #56615b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .la-locataire {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #d5ddd8;
+    background: #fff;
+    cursor: pointer;
+    margin: 0;
+  }
+  .la-locataire:has(input:checked) {
+    border: 2px solid #2f7a4b;
+    padding: 11px;
+    background: #f0f8f3;
+  }
+  .la-locataire input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .la-locataire:has(input:focus-visible) {
+    outline: 2px solid #2f7a4b;
+    outline-offset: 2px;
+  }
+  .la-avatar {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    background: #e3f0e7;
+    color: #24603b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .la-ident {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .la-nom {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 700;
+  }
+  .la-detail {
+    font-size: 13px;
+    line-height: 18px;
+    color: #56615b;
+  }
+  .la-radio {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 2px solid #b9c3bd;
+    background: #fff;
+  }
+  .la-locataire:has(input:checked) .la-radio {
+    border: 7px solid #2f7a4b;
+  }
+  .la-mois {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    border-radius: 12px;
+    background: #f6f8f7;
+  }
+  .la-mois button {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #18201b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .la-mois-label {
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .la-deux {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .la-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 16px;
+    color: #56615b;
+  }
+  .la-champ input {
+    height: 44px;
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #d5ddd8;
+    border-radius: 10px;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #18201b;
+    background: #fff;
+  }
+  .la-euro {
+    position: relative;
+    display: block;
+  }
+  .la-champ .la-euro input {
+    height: 48px;
+    padding: 0 34px 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .la-euro span {
+    position: absolute;
+    right: 12px;
+    top: 13px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #56615b;
+  }
+  .la-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    border-top: 1px dashed #d5ddd8;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #56615b;
+  }
+  .la-total strong {
+    font-size: 20px;
+    font-weight: 800;
+    color: #18201b;
+  }
+  .la-ecart {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: #7a4a00;
+    background: #ffefd2;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .la-envoi {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    gap: 12px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+    cursor: pointer;
+  }
+  .la-envoi-texte {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .la-valider {
+    height: 52px;
+    border: 0;
+    border-radius: 12px;
+    background: #2f7a4b;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .la-valider:disabled {
+    opacity: 0.6;
+  }
+}

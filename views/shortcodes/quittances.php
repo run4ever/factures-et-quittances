@@ -14,7 +14,7 @@ if(is_user_logged_in()){
 
    wp_enqueue_style('bootstrap-min_css', 'https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css', array(), false, 'all');
    wp_enqueue_script('jquery', 'https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js', '','',true );
-   wp_enqueue_script('tdb_quittances', plugins_url($pluginName) . '/js/tdb_quittances.js?1023', '','',true );
+   wp_enqueue_script('tdb_quittances', plugins_url($pluginName) . '/js/tdb_quittances.js?1024', '','',true );
    wp_enqueue_style('font-awesome-min_css', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css', array(),false, 'all');
 
    $script_upd_loyer = plugins_url($pluginName) . "/scripts/update_loyer.php";
@@ -201,6 +201,8 @@ if(is_user_logged_in()){
 */
   //$html .= "</div>";
 
+    // ===== Ordinateur : section "Ajouter un loyer perçu" (sur mobile, elle est affichée après "Loyers perçus") =====
+    $html .= "<div class=\"d-none d-md-block\">";
     $html .= "<div class=\"row tableTitle mt30\" style=\"margin-top: 20px;\">";
     $html .= "<div class=\"col-11\">";
           $html .= "Ajouter un loyer perçu";
@@ -287,6 +289,7 @@ if(count($locataires) > 0){
         $html .= "</div>";
     $html .= "</div>";
 }
+    $html .= "</div>";
 
 
     $html .= "<div class=\"row tableTitle mt30\" style=\"margin-top: 20px;\">";
@@ -466,6 +469,17 @@ if(count($locataires) > 0){
 
 
 
+    // ===== Mobile : section "Ajouter un loyer perçu", après "Loyers perçus" =====
+    $html .= "<section class=\"la-section d-md-none\">";
+        $html .= "<div class=\"row tableTitle mt30\" style=\"margin-top: 20px;\"><div class=\"col-12\">Ajouter un loyer perçu</div></div>";
+        $html .= "<p class=\"la-sous-titre\">Pour un loyer hors échéance : paiement partiel, régularisation, rattrapage…</p>";
+        if(count($locataires) > 0){
+            $html .= qtnc_formulaire_ajout_mobile($locataires, $periodes, $script_upd_loyer);
+        }else{
+            $html .= "<p class=\"lp-vide\">Commencez par ajouter un locataire ou un appartement.</p>";
+        }
+    $html .= "</section>";
+
     //fin div class wrap
     $html .= "</div>";
 }
@@ -476,6 +490,92 @@ else{
 }
 add_shortcode( 'quittances', 'quittances_func' );
 
+// Initiales d'un locataire, sans la civilité
+function qtnc_initiales($nom){
+    $nom_sans_civilite = preg_replace('/^(M\.|Mme|Mlle|Mr|Monsieur|Madame)\s+/iu', '', trim($nom));
+    $mots = preg_split('/\s+/u', $nom_sans_civilite);
+    return mb_strtoupper(mb_substr($mots[0], 0, 1) . (isset($mots[1]) ? mb_substr($mots[1], 0, 1) : ''));
+}
+
+// Montant au format français : 1 250 € ou 812,50 €
+function qtnc_euros($montant){
+    $montant = floatval($montant);
+    return number_format($montant, (fmod($montant, 1) != 0) ? 2 : 0, ',', "\u{00A0}") . "\u{00A0}€";
+}
+
+// Mobile : formulaire "Ajouter un loyer perçu" (styles la- dans quittances.css, comportement dans tdb_quittances.js).
+// Envoie les mêmes champs que le formulaire ordinateur (action 1), plus "envoi" pour la quittance par e-mail.
+// Seuls les baux en cours sont proposés, comme pour les cartes.
+function qtnc_formulaire_ajout_mobile($locataires, $periodes, $script_upd_loyer){
+    global $wpdb;
+    $debut = date('Y-m-01');
+    $fin = date('Y-m-t');
+
+    $h = "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" class=\"la-form\">";
+    $h .= "<input type=\"hidden\" name=\"action\" value=\"1\">";
+
+    // Locataire
+    $h .= "<fieldset class=\"la-groupe\"><legend class=\"la-legende\">Locataire</legend>";
+    $premier = true;
+    foreach($locataires as $locataire){
+        if(!$periodes[$locataire->id]['actif']){continue;}
+        $adresse = $wpdb->get_var($wpdb->prepare("select adresse from " . $wpdb->prefix . "qtnc_appartements where id = %d", $locataire->id_appartement));
+        $du = $locataire->loyer + $locataire->charges;
+        $h .= "<label class=\"la-locataire\">";
+            $h .= "<input type=\"radio\" name=\"locataire\" value=\"$locataire->id\" required" . ($premier ? " checked" : "")
+                . " data-loyer=\"" . esc_attr($locataire->loyer) . "\" data-charges=\"" . esc_attr($locataire->charges) . "\" data-email=\"" . esc_attr($locataire->email) . "\">";
+            $h .= "<span class=\"la-avatar\" aria-hidden=\"true\">" . esc_html(qtnc_initiales($locataire->locataire)) . "</span>";
+            $h .= "<span class=\"la-ident\">";
+                $h .= "<span class=\"la-nom\">" . esc_html($locataire->locataire) . "</span>";
+                $h .= "<span class=\"la-detail\">" . esc_html($adresse) . " · " . qtnc_euros($du) . " CC</span>";
+            $h .= "</span>";
+            $h .= "<span class=\"la-radio\" aria-hidden=\"true\"></span>";
+        $h .= "</label>";
+        $premier = false;
+    }
+    if($premier){
+        $h .= "<p class=\"lp-vide\">Aucun bail en cours.</p>";
+    }
+    $h .= "</fieldset>";
+
+    // Période
+    $fleche = function($d){
+        return "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"$d\"></path></svg>";
+    };
+    $h .= "<fieldset class=\"la-groupe\"><legend class=\"la-legende\">Période</legend>";
+        $h .= "<div class=\"la-mois\">";
+            $h .= "<button type=\"button\" class=\"la-mois-prec\" aria-label=\"Mois précédent\">" . $fleche('M15 6l-6 6 6 6') . "</button>";
+            $h .= "<span class=\"la-mois-label\" aria-live=\"polite\">" . esc_html(ucfirst(qtnc_mois_annee_fr($debut))) . "</span>";
+            $h .= "<button type=\"button\" class=\"la-mois-suiv\" aria-label=\"Mois suivant\">" . $fleche('M9 6l6 6-6 6') . "</button>";
+        $h .= "</div>";
+        $h .= "<div class=\"la-deux\">";
+            $h .= "<label class=\"la-champ\">Du<input type=\"date\" name=\"date_from\" class=\"la-from\" value=\"$debut\" required></label>";
+            $h .= "<label class=\"la-champ\">Au<input type=\"date\" name=\"date_to\" class=\"la-to\" value=\"$fin\" required></label>";
+        $h .= "</div>";
+    $h .= "</fieldset>";
+
+    // Montant
+    $h .= "<fieldset class=\"la-groupe\"><legend class=\"la-legende\">Montant</legend>";
+        $h .= "<div class=\"la-deux\">";
+            $h .= "<label class=\"la-champ\">Loyer nu<span class=\"la-euro\"><input type=\"text\" inputmode=\"decimal\" name=\"loyer_nu\" class=\"la-loyer\" placeholder=\"0\" required pattern=\"[0-9]+([.,][0-9]{1,2})?\"><span aria-hidden=\"true\">€</span></span></label>";
+            $h .= "<label class=\"la-champ\">Charges<span class=\"la-euro\"><input type=\"text\" inputmode=\"decimal\" name=\"charges\" class=\"la-charges\" placeholder=\"0\" required pattern=\"[0-9]+([.,][0-9]{1,2})?\"><span aria-hidden=\"true\">€</span></span></label>";
+        $h .= "</div>";
+        $h .= "<div class=\"la-total\"><span>Total perçu</span><strong class=\"la-total-montant\">0\u{00A0}€</strong></div>";
+        $h .= "<p class=\"la-ecart\" hidden></p>";
+    $h .= "</fieldset>";
+
+    // Envoi par e-mail
+    $h .= "<label class=\"la-envoi\">";
+        $h .= "<span class=\"la-envoi-texte\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#56615B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"></rect><path d=\"M3 7l9 6 9-6\"></path></svg> Envoyer la quittance par e-mail</span>";
+        $h .= "<input type=\"checkbox\" name=\"envoi\" value=\"1\" class=\"la-envoi-case lp-switch\" checked>";
+    $h .= "</label>";
+
+    $h .= "<button type=\"submit\" class=\"la-valider\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"></path></svg> <span class=\"la-valider-texte\">Enregistrer le loyer</span></button>";
+
+    $h .= "</form>";
+    return $h;
+}
+
 // Carte mobile d'un bail en cours (styles dans quittances.css, préfixe lp-).
 // Les formulaires envoient les mêmes champs que l'affichage ordinateur.
 function qtnc_carte_mobile($locataire, $adresse, $periode, $mois, $montant, $loyersPayes, $url_espace, $mois_courts, $script_upd_loyer, $script_upd_locataire){
@@ -483,10 +583,7 @@ function qtnc_carte_mobile($locataire, $adresse, $periode, $mois, $montant, $loy
         return $mois_courts[intval(substr($date, 5, 2)) - 1] . " " . substr($date, 0, 4);
     };
 
-    // Initiales, sans la civilité
-    $nom_sans_civilite = preg_replace('/^(M\.|Mme|Mlle|Mr|Monsieur|Madame)\s+/iu', '', trim($locataire->locataire));
-    $mots = preg_split('/\s+/u', $nom_sans_civilite);
-    $initiales = mb_strtoupper(mb_substr($mots[0], 0, 1) . (isset($mots[1]) ? mb_substr($mots[1], 0, 1) : ''));
+    $initiales = qtnc_initiales($locataire->locataire);
 
     // Loyer du mois en cours déjà saisi ?
     $recu = $periode['from'] > date('Y-m-t');
