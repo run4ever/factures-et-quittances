@@ -297,33 +297,48 @@ if(count($locataires) > 0){
     $html .= "</div>";
 $html .= "</div>";
 
+    // Mobile : résumé du mois en cours (baux en cours seulement)
+    $fin_mois_courant = date('Y-m-t');
+    $periodes = array();
+    $nb_baux = 0; $nb_recus = 0; $total_attendu = 0;
+    foreach($locataires as $locataire){
+        $periodes[$locataire->id] = qtnc_prochaine_periode($locataire->id);
+        if($periodes[$locataire->id]['actif']){
+            $nb_baux++;
+            $total_attendu += $locataire->loyer + $locataire->charges;
+            if($periodes[$locataire->id]['from'] > $fin_mois_courant){$nb_recus++;}
+        }
+    }
+    if($nb_baux > 0){
+        $html .= "<p class=\"lp-resume d-md-none\">" . esc_html(ucfirst(qtnc_mois_annee_fr(date('Y-m-d')))) . " : $nb_recus loyer" . ($nb_recus > 1 ? "s" : "") . " reçu" . ($nb_recus > 1 ? "s" : "") . " sur $nb_baux · " . number_format($total_attendu, 0, ',', ' ') . " € attendus</p>";
+    }
+
 
 if(count($locataires) > 0){
 
-    $nb_actifs = 0;
+    $mois_courts = array('jan.','fév.','mars','avr.','mai','juin','juil.','août','sep.','oct.','nov.','déc.');
     foreach($locataires as $locataire){
 
         $adresse = $wpdb->get_var("select adresse from " . $wpdb->prefix . "qtnc_appartements where id = ".$locataire->id_appartement);
-        $periode = qtnc_prochaine_periode($locataire->id);
+        $periode = $periodes[$locataire->id];
+        $mois = qtnc_mois_annee_fr($periode['from']);
+        $montant = $locataire->loyer + $locataire->charges;
+        $loyersPayes = $wpdb->get_results("select * from " . $wpdb->prefix . "qtnc_loyers where id_locataire = " . $locataire->id . " order by period_from desc");
+        $url_espace = qtnc_url_espace_locataire(qtnc_token_locataire($locataire->id));
 
-        // Un bloc par locataire (séparé et coloré une ligne sur deux sur mobile, voir quittances.css).
-        // Bail terminé (pas de loyer à saisir) : bloc masqué sur mobile ; l'alternance ne compte que les blocs visibles.
-        $classes = "bloc-locataire";
+        // ===== Mobile : une carte par bail en cours (les baux terminés ne sont pas affichés) =====
         if($periode['actif']){
-            if($nb_actifs++ % 2){$classes .= " bloc-locataire-alt";}
-        }else{
-            $classes .= " bloc-locataire-inactif";
+            $html .= qtnc_carte_mobile($locataire, $adresse, $periode, $mois, $montant, $loyersPayes, $url_espace, $mois_courts, $script_upd_loyer, $script_upd_locataire);
         }
-        $html .= "<div class=\"$classes\">";
+
+        // ===== Ordinateur : affichage inchangé =====
+        $html .= "<div class=\"bloc-locataire d-none d-md-block\">";
         $html .= "<br /><strong>$locataire->locataire, $adresse</strong>";
         if(!empty($locataire->date_to)){
             $html .= " <span style=\"font-size:14px; color:#666;\">(fin de bail le " . date('d/m/Y', strtotime($locataire->date_to)) . ")</span>";
         }
 
         // Bouton "Saisir réception loyer" : enregistre le prochain loyer, avec ou sans envoi de la quittance
-        $mois = qtnc_mois_annee_fr($periode['from']);
-        $mois_courts = array('jan.','fév.','mars','avr.','mai','juin','juil.','août','sep.','oct.','nov.','déc.');
-        $montant = $locataire->loyer + $locataire->charges;
         if($periode['actif']){
             $html .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" style=\"display:inline; margin-left:15px;\" onsubmit=\"return confirmerLoyerRecu(this);\""
                 . " data-mois=\"" . esc_attr($mois) . "\" data-montant=\"" . esc_attr($montant) . "\" data-locataire=\"" . esc_attr($locataire->locataire) . "\" data-email=\"" . esc_attr($locataire->email) . "\">";
@@ -340,7 +355,6 @@ if(count($locataires) > 0){
         }
 
         // Espace locataire : lien secret et renouvellement du lien
-        $url_espace = qtnc_url_espace_locataire(qtnc_token_locataire($locataire->id));
         $html .= "<span class=\"espace-locataire\">";
             $html .= "<a href=\"" . esc_url($url_espace) . "\" target=\"_blank\" rel=\"noopener\" title=\"Le lien envoyé au locataire en bas de chaque quittance\"><i class=\"fa fa-user\" aria-hidden=\"true\"></i> Espace locataire</a>";
             $html .= "<form method=POST action=$script_upd_locataire accept-charset=\"UTF-8\" style=\"display:inline; margin-left:10px;\" onsubmit=\"return confirm('" . esc_js("Créer un nouveau lien pour $locataire->locataire ? L'ancien lien ne fonctionnera plus.") . "');\">";
@@ -350,8 +364,6 @@ if(count($locataires) > 0){
                 $html .= "<button type=\"submit\" class=\"btn btn-link btn-sm p-0\" style=\"font-size:14px;\" title=\"Coupe l'accès par l'ancien lien\"><i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> Nouveau lien</button>";
             $html .= "</form>";
         $html .= "</span>";
-
-        $loyersPayes = $wpdb->get_results("select * from " . $wpdb->prefix . "qtnc_loyers where id_locataire = " . $locataire->id . " order by period_from desc");
 
         $html .= "<details class=\"mt-2\">";
         $html .= "<summary class=\"clicable\" style=\"font-size:14px;\">Quittances (" . count($loyersPayes) . ")";
@@ -464,4 +476,138 @@ else{
 }
 add_shortcode( 'quittances', 'quittances_func' );
 
-?>
+// Carte mobile d'un bail en cours (styles dans quittances.css, préfixe lp-).
+// Les formulaires envoient les mêmes champs que l'affichage ordinateur.
+function qtnc_carte_mobile($locataire, $adresse, $periode, $mois, $montant, $loyersPayes, $url_espace, $mois_courts, $script_upd_loyer, $script_upd_locataire){
+    $mois_court = function($date) use ($mois_courts){
+        return $mois_courts[intval(substr($date, 5, 2)) - 1] . " " . substr($date, 0, 4);
+    };
+
+    // Initiales, sans la civilité
+    $nom_sans_civilite = preg_replace('/^(M\.|Mme|Mlle|Mr|Monsieur|Madame)\s+/iu', '', trim($locataire->locataire));
+    $mots = preg_split('/\s+/u', $nom_sans_civilite);
+    $initiales = mb_strtoupper(mb_substr($mots[0], 0, 1) . (isset($mots[1]) ? mb_substr($mots[1], 0, 1) : ''));
+
+    // Loyer du mois en cours déjà saisi ?
+    $recu = $periode['from'] > date('Y-m-t');
+
+    $h = "<article class=\"lp-card d-md-none\">";
+
+    // En-tête : initiales, nom, adresse
+    $h .= "<div class=\"lp-head\">";
+        $h .= "<div class=\"lp-avatar\" aria-hidden=\"true\">" . esc_html($initiales) . "</div>";
+        $h .= "<div class=\"lp-ident\">";
+            $h .= "<div class=\"lp-nom\">" . esc_html($locataire->locataire) . "</div>";
+            $h .= "<div class=\"lp-adresse\"><i class=\"fa fa-map-marker\" aria-hidden=\"true\"></i> " . esc_html($adresse) . "</div>";
+        $h .= "</div>";
+    $h .= "</div>";
+
+    // Loyer du mois et état
+    $h .= "<div class=\"lp-due\">";
+        $h .= "<div class=\"lp-due-texte\">";
+            $h .= "<span class=\"lp-due-label\">Loyer de " . esc_html($recu ? qtnc_mois_annee_fr(date('Y-m-d')) : $mois) . "</span>";
+            $h .= "<span class=\"lp-due-montant\">" . esc_html($montant) . " €</span>";
+        $h .= "</div>";
+        if($recu){
+            $h .= "<span class=\"lp-pastille lp-pastille-recu\"><i class=\"fa fa-check\" aria-hidden=\"true\"></i> Reçu</span>";
+        }else{
+            $h .= "<span class=\"lp-pastille lp-pastille-attente\">À saisir</span>";
+        }
+    $h .= "</div>";
+
+    // Loyer déjà saisi : confirmation + « Annuler » (supprime la dernière quittance)
+    if($recu && count($loyersPayes) > 0){
+        $dernier = $loyersPayes[0];
+        $h .= "<div class=\"lp-recu\">";
+            $h .= "<span>Loyer de " . esc_html(qtnc_mois_annee_fr($dernier->period_from)) . " saisi</span>";
+            $h .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" onsubmit=\"return confirm('" . esc_js("Annuler le loyer de " . qtnc_mois_annee_fr($dernier->period_from) . " ? La quittance sera supprimée définitivement.") . "');\">";
+                $h .= "<input type=\"hidden\" name=\"action\" value=\"-1\">";
+                $h .= "<input type=\"hidden\" name=\"uuid\" value=\"$dernier->uuid\">";
+                $h .= "<input type=\"hidden\" name=\"id\" value=\"$dernier->id\">";
+                $h .= "<button type=\"submit\" class=\"lp-annuler\">Annuler</button>";
+            $h .= "</form>";
+        $h .= "</div>";
+    }
+
+    // Saisie du prochain loyer (en avance, plus discret, si le mois en cours est déjà reçu)
+    $h .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" class=\"lp-form-loyer\" onsubmit=\"return confirmerLoyerRecu(this);\""
+        . " data-mois=\"" . esc_attr($mois) . "\" data-montant=\"" . esc_attr($montant) . "\" data-locataire=\"" . esc_attr($locataire->locataire) . "\" data-email=\"" . esc_attr($locataire->email) . "\">";
+        $h .= "<input type=\"hidden\" name=\"action\" value=\"2\">";
+        $h .= "<input type=\"hidden\" name=\"locataire\" value=\"$locataire->id\">";
+        $h .= "<input type=\"hidden\" name=\"period_from\" value=\"" . $periode['from'] . "\">";
+        if($recu){
+            $h .= "<button type=\"submit\" class=\"lp-btn-loyer lp-btn-loyer-avance\"><i class=\"fa fa-check\" aria-hidden=\"true\"></i> Saisir le loyer de " . esc_html($mois_court($periode['from'])) . "</button>";
+        }else{
+            $h .= "<button type=\"submit\" class=\"lp-btn-loyer\"><i class=\"fa fa-check\" aria-hidden=\"true\"></i> Saisir la réception du loyer</button>";
+        }
+        $h .= "<label class=\"lp-switch-ligne\">";
+            $h .= "<span><i class=\"fa fa-envelope-o\" aria-hidden=\"true\"></i> Envoyer la quittance par e-mail";
+            if(empty($locataire->email)){$h .= "<small class=\"lp-sans-email\">aucun e-mail renseigné</small>";}
+            $h .= "</span>";
+            $h .= "<input type=\"checkbox\" name=\"envoi\" value=\"1\" class=\"envoi-quittance lp-switch\" data-locataire=\"$locataire->id\"";
+            $h .= empty($locataire->email) ? " disabled" : " checked";
+            $h .= ">";
+        $h .= "</label>";
+    $h .= "</form>";
+
+    // Espace locataire et nouveau lien
+    $h .= "<div class=\"lp-actions\">";
+        $h .= "<a href=\"" . esc_url($url_espace) . "\" target=\"_blank\" rel=\"noopener\" class=\"lp-btn-sec\"><i class=\"fa fa-user\" aria-hidden=\"true\"></i> Espace locataire</a>";
+        $h .= "<form method=POST action=$script_upd_locataire accept-charset=\"UTF-8\" onsubmit=\"return confirm('" . esc_js("Créer un nouveau lien pour $locataire->locataire ? L'ancien lien ne fonctionnera plus.") . "');\">";
+            $h .= "<input type=\"hidden\" name=\"action\" value=\"3\">";
+            $h .= "<input type=\"hidden\" name=\"uuid\" value=\"$locataire->uuid\">";
+            $h .= "<input type=\"hidden\" name=\"id\" value=\"$locataire->id\">";
+            $h .= "<button type=\"submit\" class=\"lp-btn-sec\"><i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> Nouveau lien</button>";
+        $h .= "</form>";
+    $h .= "</div>";
+
+    // Quittances repliées : les 4 dernières, puis les plus anciennes dans un second repli
+    $ligne = function($loyer) use ($locataire, $script_upd_loyer){
+        $url = "/wp-content/plugins/quittances/scripts/quitpdf.php?locataire=$locataire->uuid&loyer=$loyer->uuid";
+        $l = "<li>";
+            $l .= "<div class=\"lp-q-texte\">";
+                $l .= "<span class=\"lp-q-mois\">" . esc_html(ucfirst(qtnc_mois_annee_fr($loyer->period_from))) . "</span>";
+                $l .= "<span class=\"lp-q-periode\">" . date('d/m', strtotime($loyer->period_from)) . " – " . date('d/m/Y', strtotime($loyer->period_to)) . " · " . ($loyer->loyer_nu + $loyer->charges) . " €</span>";
+            $l .= "</div>";
+            $l .= "<div class=\"lp-q-boutons\">";
+                $l .= "<a href=\"$url&way=1\" target=\"_blank\" class=\"lp-pdf\" aria-label=\"" . esc_attr("Ouvrir la quittance de " . qtnc_mois_annee_fr($loyer->period_from)) . "\"><i class=\"fa fa-file-pdf-o\" aria-hidden=\"true\"></i> PDF</a>";
+                $l .= "<form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" onsubmit=\"return confirm('" . esc_js("Supprimer la quittance du " . date('d/m/Y', strtotime($loyer->period_from)) . " au " . date('d/m/Y', strtotime($loyer->period_to)) . " ? Cette action est définitive.") . "');\">";
+                    $l .= "<input type=\"hidden\" name=\"action\" value=\"-1\">";
+                    $l .= "<input type=\"hidden\" name=\"uuid\" value=\"$loyer->uuid\">";
+                    $l .= "<input type=\"hidden\" name=\"id\" value=\"$loyer->id\">";
+                    $l .= "<button type=\"submit\" class=\"lp-suppr\" aria-label=\"Supprimer cette quittance\"><i class=\"fa fa-trash\" aria-hidden=\"true\"></i></button>";
+                $l .= "</form>";
+            $l .= "</div>";
+        $l .= "</li>";
+        return $l;
+    };
+
+    $nb = count($loyersPayes);
+    $h .= "<details class=\"lp-quittances\">";
+        $h .= "<summary>";
+            $h .= "<i class=\"fa fa-file-text-o\" aria-hidden=\"true\"></i>";
+            $h .= "<span class=\"lp-q-titre\">Quittances</span>";
+            $h .= "<span class=\"lp-compteur\">$nb</span>";
+            $h .= "<span class=\"lp-derniere\">" . ($nb > 0 ? "dernière : " . esc_html($mois_court($loyersPayes[0]->period_from)) : "") . "</span>";
+            $h .= "<i class=\"fa fa-chevron-down lp-chevron\" aria-hidden=\"true\"></i>";
+        $h .= "</summary>";
+        if($nb == 0){
+            $h .= "<p class=\"lp-vide\">Aucune quittance pour ce locataire.</p>";
+        }else{
+            $h .= "<ul>";
+            foreach(array_slice($loyersPayes, 0, 4) as $loyer){$h .= $ligne($loyer);}
+            $h .= "</ul>";
+            if($nb > 4){
+                $h .= "<details class=\"lp-q-plus\">";
+                    $h .= "<summary>Voir les " . ($nb - 4) . " plus anciennes</summary>";
+                    $h .= "<ul>";
+                    foreach(array_slice($loyersPayes, 4) as $loyer){$h .= $ligne($loyer);}
+                    $h .= "</ul>";
+                $h .= "</details>";
+            }
+        }
+    $h .= "</details>";
+
+    $h .= "</article>";
+    return $h;
+}

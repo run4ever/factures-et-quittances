@@ -17,24 +17,330 @@
   font-size: 14px;
 }
 
-/* Mobile : un locataire par bloc, séparés par un trait, fond gris une ligne sur deux */
+/* Mobile : une carte par bail en cours (balisage dans qtnc_carte_mobile, masqué sur ordinateur par d-md-none) */
 @media (max-width: 767.98px) {
-  .bloc-locataire {
-    padding: 12px 8px;
-    border-bottom: 1px solid #ccc;
+  .lp-resume {
+    margin: 4px 0 16px;
+    font-size: 14px;
+    color: #56615b;
   }
-  .bloc-locataire > br:first-child {
-    display: none;
+  .lp-card {
+    background: #fff;
+    border: 1px solid #e1e7e3;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #18201b;
   }
-  .bloc-locataire-alt {
-    background: #f2f2f2;
+  .lp-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
   }
-  .bloc-locataire-inactif {
-    display: none;
+  .lp-avatar {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #e3f0e7;
+    color: #24603b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
   }
-  .espace-locataire {
+  .lp-ident {
+    min-width: 0;
+  }
+  .lp-nom {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+  }
+  .lp-adresse {
+    font-size: 14px;
+    color: #56615b;
+  }
+  .lp-due {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #f6f8f7;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .lp-due-texte {
+    display: flex;
+    flex-direction: column;
+  }
+  .lp-due-label {
+    font-size: 13px;
+    color: #56615b;
+  }
+  .lp-due-montant {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 800;
+  }
+  .lp-pastille {
+    flex: none;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 5px 10px;
+  }
+  .lp-pastille-attente {
+    color: #7a4a00;
+    background: #ffefd2;
+  }
+  .lp-pastille-recu {
+    color: #1f5a35;
+    background: #ddf0e3;
+  }
+  .lp-recu {
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid #bfdcc9;
+    background: #f0f8f3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 6px 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f5a35;
+  }
+  .lp-recu form {
+    margin: 0;
+  }
+  .lp-annuler {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: #1f5a35;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .lp-form-loyer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+  }
+  .lp-btn-loyer {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: #2f7a4b;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .lp-btn-loyer:disabled {
+    opacity: 0.6;
+  }
+  .lp-btn-loyer-avance {
+    background: #fff;
+    color: #2f7a4b;
+    border: 1px solid #2f7a4b;
+    font-size: 15px;
+  }
+  .lp-switch-ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    margin: 0;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .lp-sans-email {
     display: block;
-    margin-left: 0;
-    margin-top: 4px;
+    color: #56615b;
+  }
+  /* Vraie case à cocher, dessinée en interrupteur */
+  .lp-switch {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    border-radius: 14px;
+    background: #b9c3bd;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .lp-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: left 0.15s;
+  }
+  .lp-switch:checked {
+    background: #2f7a4b;
+  }
+  .lp-switch:checked::after {
+    left: 23px;
+  }
+  .lp-switch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .lp-switch:focus-visible {
+    outline: 2px solid #2f7a4b;
+    outline-offset: 2px;
+  }
+  .lp-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .lp-actions form {
+    margin: 0;
+  }
+  .lp-btn-sec {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #d5ddd8;
+    border-radius: 10px;
+    background: #fff;
+    color: #18201b;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+  }
+  .lp-quittances {
+    border-top: 1px solid #e8edea;
+    padding-top: 4px;
+  }
+  .lp-quittances summary,
+  .lp-q-plus summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .lp-quittances summary::-webkit-details-marker,
+  .lp-q-plus summary::-webkit-details-marker {
+    display: none;
+  }
+  .lp-quittances > summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lp-q-titre {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .lp-compteur {
+    font-size: 12px;
+    font-weight: 700;
+    color: #24603b;
+    background: #e3f0e7;
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .lp-derniere {
+    flex: 1;
+    text-align: right;
+    font-size: 13px;
+    color: #56615b;
+  }
+  .lp-chevron {
+    color: #56615b;
+    transition: transform 0.15s;
+  }
+  .lp-quittances[open] > summary .lp-chevron {
+    transform: rotate(180deg);
+  }
+  .lp-quittances ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lp-quittances li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 52px;
+    border-top: 1px solid #f0f3f1;
+  }
+  .lp-q-texte {
+    display: flex;
+    flex-direction: column;
+  }
+  .lp-q-mois {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .lp-q-periode {
+    font-size: 12px;
+    color: #56615b;
+  }
+  .lp-q-boutons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .lp-q-boutons form {
+    margin: 0;
+  }
+  .lp-pdf,
+  .lp-suppr {
+    height: 40px;
+    border-radius: 8px;
+    background: #f3f5f4;
+    border: 0;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+  }
+  .lp-pdf {
+    padding: 0 10px;
+    color: #24603b;
+    text-decoration: none;
+  }
+  .lp-suppr {
+    width: 40px;
+    color: #b42318;
+  }
+  .lp-q-plus > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #f0f3f1;
+    font-size: 14px;
+    font-weight: 700;
+    color: #24603b;
+  }
+  .lp-vide {
+    margin: 4px 0 8px;
+    font-size: 14px;
+    color: #56615b;
   }
 }
