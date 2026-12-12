@@ -43,6 +43,9 @@ if(is_user_logged_in()){
     if(isset($_GET['loyer']) && $_GET['loyer'] == 'ok'){
         $html .= "<div class=\"col-12 col-md-8 alert alert-success\" role=\"alert\">Le loyer a bien été enregistré (sans envoi de quittance).</div>";
     }
+    if(isset($_GET['loyer']) && $_GET['loyer'] == 'supprime'){
+        $html .= "<div class=\"col-12 col-md-8 alert alert-success\" role=\"alert\">La quittance a bien été supprimée.</div>";
+    }
     if(isset($_GET['envoi']) && $_GET['envoi'] == 'deja'){
         $html .= "<div class=\"col-12 col-md-8 alert alert-warning\" role=\"alert\">Ce loyer avait déjà été enregistré, rien n'a été ajouté ni envoyé.</div>";
     }
@@ -363,6 +366,12 @@ if(count($locataires) > 0){
                 
                 $html .= "<div class=\"col-12 col-md-2\">";
                     $html .= "quittance : <a href=\"$url&way=1\" target=\"_blank\"><i class=\"fa fa-external-link\" aria-hidden=\"true\"></i></a> - <a href=\"$url&way=2\" target=\"_blank\"><i class=\"fa fa-download\" aria-hidden=\"true\"></i></a> - <a href=\"$url&way=3\"><i class=\"fa fa-envelope\" aria-hidden=\"true\"></i></a>";
+                    $html .= " - <form method=POST action=$script_upd_loyer accept-charset=\"UTF-8\" style=\"display:inline;\" onsubmit=\"return confirm('" . esc_js("Supprimer la quittance du " . date('d/m/Y', strtotime($loyer->period_from)) . " au " . date('d/m/Y', strtotime($loyer->period_to)) . " ? Cette action est définitive.") . "');\">";
+                        $html .= "<input type=\"hidden\" name=\"action\" value=\"-1\">";
+                        $html .= "<input type=\"hidden\" name=\"uuid\" value=\"$loyer->uuid\">";
+                        $html .= "<input type=\"hidden\" name=\"id\" value=\"$loyer->id\">";
+                        $html .= "<button type=\"submit\" class=\"btn btn-link p-0 align-baseline text-danger\" title=\"Supprimer cette quittance\"><i class=\"fa fa-trash\" aria-hidden=\"true\"></i></button>";
+                    $html .= "</form>";
                 $html .= "</div>";
             $html .= "</div>";
 

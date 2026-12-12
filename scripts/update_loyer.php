@@ -65,8 +65,7 @@ if(is_user_logged_in() && isset($_POST['action']) && is_numeric($_POST['action']
                     '%d',
                 )
             );
-
-
+            $urlRedirection = get_home_url() . "/quittances?loyer=supprime";
             break;
         
         case '0':
