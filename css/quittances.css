@@ -29,6 +29,9 @@
   .bloc-locataire-alt {
     background: #f2f2f2;
   }
+  .bloc-locataire-inactif {
+    display: none;
+  }
   .espace-locataire {
     display: block;
     margin-left: 0;

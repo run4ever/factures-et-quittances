@@ -300,19 +300,27 @@ $html .= "</div>";
 
 if(count($locataires) > 0){
 
-    foreach($locataires as $i => $locataire){
+    $nb_actifs = 0;
+    foreach($locataires as $locataire){
 
         $adresse = $wpdb->get_var("select adresse from " . $wpdb->prefix . "qtnc_appartements where id = ".$locataire->id_appartement);
+        $periode = qtnc_prochaine_periode($locataire->id);
 
-        // Un bloc par locataire (séparé et coloré une ligne sur deux sur mobile, voir quittances.css)
-        $html .= "<div class=\"bloc-locataire" . ($i % 2 ? " bloc-locataire-alt" : "") . "\">";
+        // Un bloc par locataire (séparé et coloré une ligne sur deux sur mobile, voir quittances.css).
+        // Bail terminé (pas de loyer à saisir) : bloc masqué sur mobile ; l'alternance ne compte que les blocs visibles.
+        $classes = "bloc-locataire";
+        if($periode['actif']){
+            if($nb_actifs++ % 2){$classes .= " bloc-locataire-alt";}
+        }else{
+            $classes .= " bloc-locataire-inactif";
+        }
+        $html .= "<div class=\"$classes\">";
         $html .= "<br /><strong>$locataire->locataire, $adresse</strong>";
         if(!empty($locataire->date_to)){
             $html .= " <span style=\"font-size:14px; color:#666;\">(fin de bail le " . date('d/m/Y', strtotime($locataire->date_to)) . ")</span>";
         }
 
         // Bouton "Saisir réception loyer" : enregistre le prochain loyer, avec ou sans envoi de la quittance
-        $periode = qtnc_prochaine_periode($locataire->id);
         $mois = qtnc_mois_annee_fr($periode['from']);
         $mois_courts = array('jan.','fév.','mars','avr.','mai','juin','juil.','août','sep.','oct.','nov.','déc.');
         $montant = $locataire->loyer + $locataire->charges;
