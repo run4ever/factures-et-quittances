@@ -31,7 +31,7 @@ if(is_user_logged_in()){
     $html .= display_menu();
     $html .= "<div class=\"qt-entete\">";
         $html .= "<h2 class=\"qt-titre\">Gestion locative</h2>";
-        $html .= "<button type=\"button\" id=\"btn_infos_proprio\" class=\"qt-btn-proprio d-none d-md-flex\" onclick=\"basculerInfosProprio()\" aria-expanded=\"false\" aria-controls=\"bloc_proprio\">"
+        $html .= "<button type=\"button\" id=\"btn_infos_proprio\" class=\"qt-btn-proprio\" onclick=\"basculerInfosProprio()\" aria-expanded=\"false\" aria-controls=\"bloc_proprio\">"
             . "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7\"></path><path d=\"M5 10v10h14V10\"></path></svg> Infos propriétaire</button>";
     $html .= "</div>";
 
@@ -151,11 +151,6 @@ if(is_user_logged_in()){
             $html .= "</div>";
         $html .= "</div>";
     $html .= "</div>";
-    $html .= "</div>";
-    $html .= "<div id=\"phrase_pour_afficher\" onclick=\"showInfos(true)\" class=\"row mb10 clicable d-md-none\">";
-        $html .= "<div class=\"col-12 col-md-12\" style=\"text-align:center;\">";
-            $html .= "Cliquer pour afficher";
-        $html .= "</div>";
     $html .= "</div>";
     $html .= "</div>"; // fin #bloc_proprio
 

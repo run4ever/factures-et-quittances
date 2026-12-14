@@ -580,41 +580,44 @@
   display: none;
 }
 
+/* En-tête "Gestion locative" + bouton "Infos propriétaire" (mobile et ordinateur) */
+.qt-entete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.qt-btn-proprio {
+  display: flex;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d5ddd8;
+  border-radius: 10px;
+  background: #fff;
+  color: #18201b;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+.qt-btn-proprio[aria-expanded="true"] {
+  border-color: #2f7a4b;
+  background: #f0f8f3;
+}
+.qt-proprio:not(.qt-proprio-ouvert) {
+  display: none;
+}
+
 /* Ordinateur (maquette desktop) : deux colonnes, cartes en ligne, tableau des quittances */
 @media (min-width: 768px) {
-  .qt-entete {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    align-items: center;
-    justify-content: space-between;
-  }
   .qt-titre {
     margin: 0;
     font-size: 32px;
     line-height: 40px;
     font-weight: 800;
     letter-spacing: -0.015em;
-  }
-  .qt-btn-proprio {
-    height: 40px;
-    padding: 0 14px;
-    border: 1px solid #d5ddd8;
-    border-radius: 10px;
-    background: #fff;
-    color: #18201b;
-    font-size: 14px;
-    font-weight: 600;
-    gap: 8px;
-    align-items: center;
-    cursor: pointer;
-  }
-  .qt-btn-proprio[aria-expanded="true"] {
-    border-color: #2f7a4b;
-    background: #f0f8f3;
-  }
-  .qt-proprio:not(.qt-proprio-ouvert) {
-    display: none;
   }
   .qt-colonnes {
     display: flex;

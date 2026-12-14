@@ -17,16 +17,14 @@ function showEditionRow(id, sens) {
 }
 
 function showInfos(sens) {
-  // Ordinateur : le bloc s'ouvre et se ferme avec le bouton "Infos propriétaire"
+  // Mobile et ordinateur : le bloc s'ouvre et se ferme avec le bouton "Infos propriétaire"
   jQuery("#bloc_proprio").toggleClass("qt-proprio-ouvert", sens);
   jQuery("#btn_infos_proprio").attr("aria-expanded", sens ? "true" : "false");
   if (sens) {
-    jQuery("#phrase_pour_afficher").hide();
     jQuery("#masquer_infos").show();
     jQuery("#infos_proprio").show();
     jQuery("#editer_infos").show();
   } else {
-    jQuery("#phrase_pour_afficher").show();
     jQuery("#masquer_infos").hide();
     jQuery("#infos_proprio").hide();
     jQuery("#editer_infos").hide();
